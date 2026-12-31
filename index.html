@@ -75,7 +75,6 @@
     }
 
     #meltCanvas,
-    .custom-hero-image,
     .effect-layer,
     .snow-field {
       position: absolute;
@@ -87,16 +86,6 @@
     #meltCanvas {
       display: block;
       z-index: 1;
-    }
-
-    .custom-hero-image {
-      z-index: 1;
-      object-fit: cover;
-      display: none;
-    }
-
-    .custom-hero-image.is-active {
-      display: block;
     }
 
     .hero-copy {
@@ -534,116 +523,6 @@
       line-height: 1.75;
     }
 
-    .customizer-toggle {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 30;
-      min-height: 44px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 0 18px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #fff;
-      font: inherit;
-      font-size: 14px;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-    }
-
-    .customizer {
-      position: fixed;
-      right: 18px;
-      bottom: 74px;
-      z-index: 30;
-      width: min(390px, calc(100vw - 36px));
-      max-height: min(720px, calc(100vh - 96px));
-      overflow: auto;
-      display: none;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      background: rgba(11, 12, 14, 0.9);
-      color: #fff;
-      padding: 18px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(18px);
-    }
-
-    .customizer.is-open {
-      display: block;
-    }
-
-    .customizer h2,
-    .customizer h3 {
-      margin: 0;
-      font-weight: 500;
-      letter-spacing: 0;
-    }
-
-    .customizer h2 {
-      font-size: 18px;
-    }
-
-    .customizer h3 {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.74);
-    }
-
-    .customizer label {
-      display: block;
-      margin-top: 12px;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    .customizer input,
-    .customizer textarea,
-    .customizer select {
-      width: 100%;
-      margin-top: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font: inherit;
-      font-size: 14px;
-      padding: 10px 11px;
-      outline: none;
-    }
-
-    .customizer textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .customizer-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .customizer-actions button {
-      flex: 1;
-      min-height: 40px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .customizer-note {
-      margin: 10px 0 0;
-      color: rgba(255, 255, 255, 0.52);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
     @media (max-width: 900px) {
       .third-layout {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -681,14 +560,12 @@
     .hero-media{position:absolute;inset:0;z-index:1}
     #meltCanvas,.motion{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
     .motion{opacity:0;z-index:2}
-    .custom-hero-image{z-index:3}
     .stage.hot{--cover:url("lava.webp")}
     .stage.swapping .hit-area{cursor:progress}
     .hero-copy {line-height:1.14;letter-spacing:-.035em}
     .hit-area:focus-visible{outline:none;background:radial-gradient(circle, #d9f7ff20,transparent 50%)}
     .hero-nav {display:flex;gap:9px;align-items:center;position:absolute;right:clamp(26px,5vw,86px);bottom:clamp(34px,7vw,92px);z-index:5;font-size:13px;color:#fff;text-decoration:none}
     .hero-nav span{font-size:21px;font-weight:300;line-height:1}
-    .customizer-toggle{font-size:12px;padding:0 12px;min-height:32px;right:16px;bottom:14px;background:#06080b91}
     .features-main{padding-block:clamp(38px,6vw,94px) clamp(30px,4vw,68px)}
     .features-headline{font-size:clamp(28px,3.5vw,54px);font-weight:600;line-height:1.18}
     .features-headline .muted{color:#999da4}
@@ -729,7 +606,6 @@
     dialog img{max-width:94vw;max-height:80svh;display:block;object-fit:contain;margin:auto}
     .zoom-bottom{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:12px 16px;color:#ccd1d7;font-size:14px}
     .zoom-bottom button{background:#ffffff17;border-radius:30px;border:1px solid #ffffff20;color:white;font-size:14px;padding:7px 16px;cursor:pointer}
-    .customizer select option{background:#191c20}
     @media(max-aspect-ratio: 13/10) {
       .hero-media {height:min(100%,59vw);top:46%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 11%,#000 91%,transparent)}
       #meltCanvas,.motion {object-fit:cover}
@@ -782,11 +658,10 @@
         <video class="motion" muted playsinline webkit-playsinline preload="none" disablepictureinpicture src="melt.mp4" aria-hidden="true"></video>
         <video class="motion" muted playsinline webkit-playsinline preload="none" disablepictureinpicture src="cool.mp4" aria-hidden="true"></video>
       </div>
-      <img class="custom-hero-image" id="customHeroImage" alt="">
       <div class="effect-layer frost" aria-hidden="true"></div>
       <div class="effect-layer heat" aria-hidden="true"></div>
       <div class="snow-field" id="snowField" aria-hidden="true"></div>
-      <p class="hero-copy" data-edit="hero-copy">全新散热模组<br>降温悄无声息</p>
+      <p class="hero-copy">全新散热模组<br>降温悄无声息</p>
       <div class="hit-area" id="hitArea" role="button" tabindex="0" aria-pressed="false" aria-label="切换至岩浆画面"></div>
 
       <a href="#gallery" class="hero-nav">探索 N50P <span aria-hidden="true">↓</span></a>
@@ -797,11 +672,11 @@
   <main class="features-main" id="gallery">
     <header class="features-header">
       <h1 class="features-headline">
-        <span data-edit="features-headline-1">N50P 便携笔记本</span>
-        <span class="muted" data-edit="features-headline-2">从工作室，到下一站。</span>
+        <span>N50P 便携笔记本</span>
+        <span class="muted">从工作室，到下一站。</span>
       </h1>
       <div class="features-action">
-        <button class="liquid-glass liquid-button" type="button" data-edit="features-main-button">了解设计细节 ↓</button>
+        <button class="liquid-glass liquid-button" type="button">了解设计细节 ↓</button>
       </div>
     </header>
 
@@ -814,16 +689,16 @@
         </div>
         <div class="card-spacer"></div>
         <div class="card-layer">
-          <h2 class="card-title" data-edit="card-01-title">利落线条<br>轻装出发</h2>
+          <h2 class="card-title">利落线条<br>轻装出发</h2>
           <div class="divider"></div>
-          <p class="card-copy soft mt-4" data-edit="card-01-copy">深灰机身，红色细线沿侧边延伸。<br>从开合之间，看见设计细节。</p>
+          <p class="card-copy soft mt-4">深灰机身，红色细线沿侧边延伸。<br>从开合之间，看见设计细节。</p>
         </div>
       </article>
 
       <article class="feature-card-dark card-wide">
         <img class="card-video" src="performance.webp" alt="N50P 移动办公概念海报" loading="eager" decoding="async">
         <div class="card-layer card-row">
-          <h2 class="card-title" data-edit="card-02-title">移动办公</h2>
+          <h2 class="card-title">移动办公</h2>
           <span>02/</span>
         </div>
         <div class="wide-spacer"></div>
@@ -835,10 +710,10 @@
           <span>音乐创作</span>
           <span>03/</span>
         </div>
-        <p class="card-layer card-copy mt-10" data-edit="card-03-copy">从第一轨录音，到最后一次混音。</p>
+        <p class="card-layer card-copy mt-10">从第一轨录音，到最后一次混音。</p>
         <div class="card-spacer"></div>
         <div class="card-layer mt-6">
-          <button class="liquid-glass liquid-button" type="button" data-edit="card-03-button">查看大图 ↗</button>
+          <button class="liquid-glass liquid-button" type="button">查看大图 ↗</button>
         </div>
       </article>
 
@@ -849,7 +724,7 @@
           <span>04/</span>
         </div>
         <div class="card-spacer"></div>
-        <p class="card-layer card-copy text-center" data-edit="card-04-copy">屏幕与机身细节 ↗</p>
+        <p class="card-layer card-copy text-center">屏幕与机身细节 ↗</p>
       </article>
     </section>
   </main>
@@ -859,115 +734,40 @@
       <article class="third-step">
         <div class="third-number">01</div>
         <div class="third-step-content">
-          <h2 class="third-step-title" data-edit="third-01-title">散热<br>设计</h2>
+          <h2 class="third-step-title">散热<br>设计</h2>
           <div class="third-rule"></div>
-          <p class="third-step-copy" data-edit="third-01-copy">点击首屏的笔记本，在冰雪和岩浆间切换，感受冷与热的对比。</p>
+          <p class="third-step-copy">点击首屏的笔记本，在冰雪和岩浆间切换，感受冷与热的对比。</p>
         </div>
       </article>
       <article class="third-step">
         <div class="third-number">02</div>
         <div class="third-step-content">
-          <h2 class="third-step-title" data-edit="third-02-title">机身<br>细节</h2>
+          <h2 class="third-step-title">机身<br>细节</h2>
           <div class="third-rule"></div>
-          <p class="third-step-copy" data-edit="third-02-copy">从机盖到侧边，简洁的折线与一抹红色勾勒出机身轮廓。</p>
+          <p class="third-step-copy">从机盖到侧边，简洁的折线与一抹红色勾勒出机身轮廓。</p>
         </div>
       </article>
       <article class="third-step">
         <div class="third-number">03</div>
         <div class="third-step-content">
-          <h2 class="third-step-title" data-edit="third-03-title">移动<br>办公</h2>
+          <h2 class="third-step-title">移动<br>办公</h2>
           <div class="third-rule"></div>
-          <p class="third-step-copy" data-edit="third-03-copy">在工位整理好方案，合上电脑带去会议室，打开就能继续演示。</p>
+          <p class="third-step-copy">在工位整理好方案，合上电脑带去会议室，打开就能继续演示。</p>
         </div>
       </article>
       <article class="third-step">
         <div class="third-number">04</div>
         <div class="third-step-content">
-          <h2 class="third-step-title" data-edit="third-04-title">影音<br>创作</h2>
+          <h2 class="third-step-title">影音<br>创作</h2>
           <div class="third-rule"></div>
-          <p class="third-step-copy" data-edit="third-04-copy">接上耳机，打开音轨。剪辑、试听、调整，让每个创意都有自己的声音。</p>
+          <p class="third-step-copy">接上耳机，打开音轨。剪辑、试听、调整，让每个创意都有自己的声音。</p>
         </div>
       </article>
     </div>
   </section>
 
-  <button class="customizer-toggle" id="customizerToggle" type="button">自定义</button>
-  <aside class="customizer" id="customizer" aria-label="自定义网页内容">
-    <h2>自定义网页</h2>
-    <p class="customizer-note">修改只保存在当前浏览器，不会改变其他人看到的网页。</p>
-
-    <h3>图片上传</h3>
-    <label>
-      替换位置
-      <select id="imageTarget">
-        <option value="hero">第一屏画面</option>
-        <option value="feature-01">第二屏 01 图</option>
-        <option value="feature-02">第二屏 02 图</option>
-        <option value="feature-03">第二屏 03 图</option>
-        <option value="feature-04">第二屏 04 图</option>
-      </select>
-    </label>
-    <label>
-      选择图片
-      <input id="imageUpload" type="file" accept="image/*">
-    </label>
-
-    <h3>文字修改</h3>
-    <label>
-      文字位置
-      <select id="textTarget"></select>
-    </label>
-    <label>
-      内容
-      <textarea id="textEditor"></textarea>
-    </label>
-
-    <div class="customizer-actions">
-      <button id="applyText" type="button">应用文字</button>
-      <button id="resetCustom" type="button">恢复默认</button>
-    </div>
-  </aside>
-
   <dialog id="zoom" aria-label="产品大图"><img alt=""><div class="zoom-bottom"><span></span><button type="button">关闭</button></div></dialog>
   <script>
-    const customHeroImage = document.getElementById("customHeroImage");
-    const customizerToggle = document.getElementById("customizerToggle");
-    const customizer = document.getElementById("customizer");
-    const imageTarget = document.getElementById("imageTarget");
-    const imageUpload = document.getElementById("imageUpload");
-    const textTarget = document.getElementById("textTarget");
-    const textEditor = document.getElementById("textEditor");
-    const applyText = document.getElementById("applyText");
-    const resetCustom = document.getElementById("resetCustom");
-
-    const editableLabels = {
-      "hero-copy": "第一屏左下角文字",
-      "features-headline-1": "第二屏标题第一行",
-      "features-headline-2": "第二屏标题第二行",
-      "features-main-button": "第二屏顶部按钮",
-      "card-01-title": "第二屏 01 标题",
-      "card-01-copy": "第二屏 01 说明",
-      "card-02-title": "第二屏 02 标题",
-      "card-03-copy": "第二屏 03 说明",
-      "card-03-button": "第二屏 03 按钮",
-      "card-04-copy": "第二屏 04 说明",
-      "third-01-title": "第三屏 01 标题",
-      "third-01-copy": "第三屏 01 说明",
-      "third-02-title": "第三屏 02 标题",
-      "third-02-copy": "第三屏 02 说明",
-      "third-03-title": "第三屏 03 标题",
-      "third-03-copy": "第三屏 03 说明",
-      "third-04-title": "第三屏 04 标题",
-      "third-04-copy": "第三屏 04 说明"
-    };
-    const imageTargets = {
-      "feature-01": document.querySelector('img[src="form.webp"]'),
-      "feature-02": document.querySelector('img[src="performance.webp"]'),
-      "feature-03": document.querySelector('img[src="studio.webp"]'),
-      "feature-04": document.querySelector('img[src="display.webp"]')
-    };
-
-    const originalCards = Object.fromEntries(Object.entries(imageTargets).map(([k,img])=>[k,img.src]));
     const stage = document.getElementById('stage');
     const hitArea = document.getElementById('hitArea');
     const snowField = document.getElementById('snowField');
@@ -1066,9 +866,6 @@
     });
     zoom.addEventListener('click',e=>{if(e.target===zoom || e.target.closest('button'))zoom.close()});
     document.querySelector('.features-action button').addEventListener('click',()=>document.querySelector('#details').scrollIntoView());
-    const storage={getItem(key){try{return localStorage.getItem(key)}catch{return null}},
-      setItem(key,value){try{localStorage.setItem(key,value)}catch{document.querySelector('.customizer-note').textContent='本次预览已更新，浏览器空间不足，刷新后将恢复。'}},
-      removeItem(key){try{localStorage.removeItem(key)}catch{}}};
 
 
     function createSnow() {
@@ -1088,118 +885,7 @@
       snowField.appendChild(fragment);
     }
 
-    function storageKey(type, id) {
-      return `n50pShowcase:${type}:${id}`;
-    }
-
-    function textFromElement(element) {
-      return element.innerHTML.replace(/<br\s*\/?>/gi, "\n").replace(/&amp;/g, "&").trim();
-    }
-
-    function applyTextToElement(element, value) {
-      element.innerHTML = value
-        .split(/\r?\n/)
-        .map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"))
-        .join("<br>");
-    }
-
-    function setupTextEditor() {
-      Object.entries(editableLabels).forEach(([id, label]) => {
-        const option = document.createElement("option");
-        option.value = id;
-        option.textContent = label;
-        textTarget.appendChild(option);
-      });
-
-      document.querySelectorAll("[data-edit]").forEach((element) => {
-        const id = element.dataset.edit;
-        element.dataset.defaultText = textFromElement(element);
-        const saved = storage.getItem(storageKey("text", id));
-        if (saved !== null) {
-          applyTextToElement(element, saved);
-        }
-      });
-
-      syncTextEditor();
-    }
-
-    function syncTextEditor() {
-      const element = document.querySelector(`[data-edit="${textTarget.value}"]`);
-      if (!element) return;
-      textEditor.value = textFromElement(element);
-    }
-
-    function setupImageEditor() {
-      const heroImage = storage.getItem(storageKey("image", "hero"));
-      if (heroImage) {
-        customHeroImage.src = heroImage;
-        customHeroImage.classList.add("is-active");
-      }
-
-      Object.entries(imageTargets).forEach(([id, element]) => {
-        const saved = storage.getItem(storageKey("image", id));
-        if (saved && element) {
-          element.src = saved;
-        }
-      });
-    }
-
-    customizerToggle.addEventListener("click", () => {
-      customizer.classList.toggle("is-open");
-    });
-
-    textTarget.addEventListener("change", syncTextEditor);
-
-    applyText.addEventListener("click", () => {
-      const id = textTarget.value;
-      const element = document.querySelector(`[data-edit="${id}"]`);
-      if (!element) return;
-      applyTextToElement(element, textEditor.value);
-      storage.setItem(storageKey("text", id), textEditor.value);
-    });
-
-    imageUpload.addEventListener("change", () => {
-      const file = imageUpload.files && imageUpload.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const value = reader.result;
-        const targetId = imageTarget.value;
-        storage.setItem(storageKey("image", targetId), value);
-        if (targetId === "hero") {
-          customHeroImage.src = value;
-          customHeroImage.classList.add("is-active");
-        } else if (imageTargets[targetId]) {
-          imageTargets[targetId].src = value;
-        }
-        imageUpload.value = "";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    resetCustom.addEventListener("click", () => {
-      Object.keys(editableLabels).forEach((id) => {
-        storage.removeItem(storageKey("text", id));
-        const element = document.querySelector(`[data-edit="${id}"]`);
-        if (element && element.dataset.defaultText) {
-          applyTextToElement(element, element.dataset.defaultText);
-        }
-      });
-
-      storage.removeItem(storageKey("image", "hero"));
-      customHeroImage.removeAttribute("src");
-      customHeroImage.classList.remove("is-active");
-
-      Object.entries(imageTargets).forEach(([id, element]) => {
-        storage.removeItem(storageKey("image", id));
-        if (element) element.src = originalCards[id];
-      });
-
-      syncTextEditor();
-    });
-
-    setupTextEditor();setupImageEditor();createSnow();
+    createSnow();
   </script>
 </body>
 </html>
