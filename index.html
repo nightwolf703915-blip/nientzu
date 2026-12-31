@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>N50P · 笔记本交互展示</title>
+  <meta name="description" content="轻触机身，切换冰雪与岩浆。探索 N50P 的机身设计、移动创作与散热表现。">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="ice.webp">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ice: #d9f7ff;
+      --ice-deep: #6bb7d6;
+      --lava: #ff6a1a;
+      --ember: #ffd166;
+      --charcoal: #08090c;
+      --panel: rgba(10, 15, 20, 0.58);
+      --panel-line: rgba(255, 255, 255, 0.14);
+      --text: #f7fbff;
+      --muted: rgba(247, 251, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .first-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(123, 214, 238, 0.2), transparent 30%),
+        radial-gradient(circle at 82% 72%, rgba(255, 99, 32, 0.16), transparent 34%),
+        linear-gradient(135deg, #07121a 0%, #09090d 46%, #170b08 100%);
+      color: var(--text);
+    }
+
+    .experience {
+      width: 100%;
+      height: 100vh;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      background: #07090d;
+      box-shadow: none;
+      isolation: isolate;
+      cursor: pointer;
+    }
+
+    .stage:focus-visible {
+      outline: 3px solid rgba(255, 209, 102, 0.82);
+      outline-offset: 4px;
+    }
+
+    #meltCanvas,
+    .custom-hero-image,
+    .effect-layer,
+    .snow-field {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #meltCanvas {
+      display: block;
+      z-index: 1;
+    }
+
+    .custom-hero-image {
+      z-index: 1;
+      object-fit: cover;
+      display: none;
+    }
+
+    .custom-hero-image.is-active {
+      display: block;
+    }
+
+    .hero-copy {
+      position: absolute;
+      left: clamp(32px, 5vw, 86px);
+      bottom: clamp(34px, 7vw, 92px);
+      z-index: 5;
+      margin: 0;
+      color: #fff;
+      font-size: clamp(38px, 5.2vw, 76px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-shadow: 0 5px 26px rgba(0, 0, 0, 0.52);
+      pointer-events: none;
+    }
+
+    .effect-layer {
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .frost {
+      opacity: var(--frost-opacity, 0.82);
+      background:
+        radial-gradient(circle at 18% 78%, rgba(255, 255, 255, 0.24), transparent 20%),
+        radial-gradient(circle at 72% 22%, rgba(197, 242, 255, 0.2), transparent 24%),
+        linear-gradient(120deg, rgba(224, 252, 255, 0.2), transparent 30%, rgba(92, 186, 219, 0.14) 54%, transparent 76%);
+      mix-blend-mode: screen;
+      transition: opacity 180ms linear;
+    }
+
+    .heat {
+      opacity: var(--heat-opacity, 0);
+      background:
+        radial-gradient(circle at 50% 58%, rgba(255, 98, 24, 0.44), transparent 26%),
+        radial-gradient(circle at 56% 72%, rgba(255, 199, 55, 0.28), transparent 21%),
+        linear-gradient(0deg, rgba(255, 76, 18, 0.26), transparent 42%);
+      filter: blur(9px) saturate(1.4);
+      mix-blend-mode: screen;
+      transform: translate3d(0, calc(var(--heat-shift, 0) * -8px), 0) scale(1.02);
+      transition: opacity 180ms linear;
+    }
+
+    .snow-field {
+      z-index: 3;
+      pointer-events: none;
+      opacity: var(--snow-opacity, 0.86);
+      transition: opacity 220ms linear;
+    }
+
+    .snow-field span {
+      position: absolute;
+      top: -10%;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(238, 252, 255, 0.9);
+      box-shadow: 0 0 12px rgba(196, 240, 255, 0.72);
+      animation: snowfall var(--fall-duration) linear infinite;
+      animation-delay: var(--fall-delay);
+      left: var(--fall-left);
+    }
+
+    @keyframes snowfall {
+      from {
+        transform: translate3d(0, -10%, 0);
+      }
+      to {
+        transform: translate3d(var(--fall-drift), 1180%, 0);
+      }
+    }
+
+    .hit-area {
+      position: absolute;
+      z-index: 4;
+      cursor: pointer;
+      clip-path: polygon(9% 45%, 41% 16%, 95% 40%, 79% 83%, 27% 82%, 3% 55%);
+      inset: 0;
+      background: transparent;
+    }
+
+    .loading {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 8, 12, 0.82);
+      transition: opacity 240ms ease, visibility 240ms ease;
+    }
+
+    .loading.is-hidden {
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .loading-inner {
+      width: min(360px, calc(100% - 48px));
+      text-align: center;
+    }
+
+    .loading-bar {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .loading-bar span {
+      display: block;
+      width: var(--load-progress, 0%);
+      height: 100%;
+      background: linear-gradient(90deg, var(--ice), var(--lava));
+      transition: width 160ms ease;
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .feature-card,
+    .feature-card-dark {
+      background: #252B4C;
+      border-radius: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .features-main {
+      width: 100%;
+      background: #000;
+      padding: 4rem 1.5rem clamp(24px, 3vw, 40px);
+      color: #fff;
+    }
+
+    .features-header {
+      margin-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .features-headline {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.12;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+    }
+
+    .features-headline span {
+      display: block;
+    }
+
+    .features-headline .muted {
+      margin-top: 0.5rem;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .features-action {
+      flex-shrink: 0;
+    }
+
+    .liquid-button {
+      border-radius: 0.75rem;
+      padding: 0.625rem 1.25rem;
+      color: rgba(255, 255, 255, 0.9);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      cursor: pointer;
+      transition: transform 150ms ease;
+    }
+
+    .liquid-button:hover {
+      transform: scale(1.02);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .feature-card,
+    .feature-card-dark {
+      min-height: 18rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-video {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      opacity: 1;
+    }
+
+    .card-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.25rem;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    .card-title {
+      margin: 0;
+      color: #fff;
+      font-size: 1.25rem;
+      line-height: 1.18;
+      font-weight: 500;
+    }
+
+    .card-copy {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .card-copy.soft {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .card-spacer {
+      flex: 1;
+    }
+
+    .wide-spacer {
+      flex: 1;
+      min-height: 12rem;
+    }
+
+    .divider {
+      margin-top: 1rem;
+      height: 1px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .mt-4 {
+      margin-top: 1rem;
+    }
+
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+
+    .mt-10 {
+      margin-top: 2.5rem;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .hit-area {
+        clip-path: polygon(8% 46%, 42% 15%, 96% 40%, 79% 84%, 26% 83%, 2% 56%);
+      }
+
+      .hero-copy {
+        left: 22px;
+        bottom: 30px;
+        font-size: clamp(32px, 12vw, 52px);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .features-main {
+        padding-right: 3rem;
+        padding-left: 3rem;
+      }
+
+      .features-header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .features-headline {
+        font-size: 2.25rem;
+      }
+
+      .features-action {
+        padding-top: 0.75rem;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+
+      .card-tall {
+        grid-row: span 2 / span 2;
+        min-height: 28rem;
+      }
+
+      .card-wide {
+        grid-column: span 2 / span 2;
+      }
+
+      .card-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .features-main {
+        padding-right: 5rem;
+        padding-left: 5rem;
+      }
+
+      .features-headline {
+        font-size: 2.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow-field span {
+        animation: none;
+      }
+
+      .liquid-button,
+      .frost,
+      .heat,
+      .loading {
+        transition: none;
+      }
+    }
+
+    .third-screen {
+      min-height: auto;
+      width: 100%;
+      background: #151515;
+      color: #fff;
+      padding: clamp(22px, 2.4vw, 36px) clamp(22px, 7vw, 90px) clamp(38px, 4vw, 58px);
+      display: grid;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .third-layout {
+      position: relative;
+      min-height: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .third-layout::before {
+      display: none;
+    }
+
+    .third-step {
+      position: relative;
+      min-height: auto;
+      padding: clamp(8px, 1.2vw, 18px) clamp(18px, 3vw, 36px);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .third-step:last-child {
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .third-number {
+      display: none;
+    }
+
+    .third-step-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .third-step-title {
+      margin: 0;
+      min-height: 2.2em;
+      color: #fff;
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .third-rule {
+      width: 44px;
+      height: 2px;
+      margin: 32px 0 38px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .third-step-copy {
+      max-width: 220px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 0.875rem;
+      line-height: 1.75;
+    }
+
+    .customizer-toggle {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0 18px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .customizer {
+      position: fixed;
+      right: 18px;
+      bottom: 74px;
+      z-index: 30;
+      width: min(390px, calc(100vw - 36px));
+      max-height: min(720px, calc(100vh - 96px));
+      overflow: auto;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      background: rgba(11, 12, 14, 0.9);
+      color: #fff;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(18px);
+    }
+
+    .customizer.is-open {
+      display: block;
+    }
+
+    .customizer h2,
+    .customizer h3 {
+      margin: 0;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .customizer h2 {
+      font-size: 18px;
+    }
+
+    .customizer h3 {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .customizer label {
+      display: block;
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .customizer input,
+    .customizer textarea,
+    .customizer select {
+      width: 100%;
+      margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    .customizer textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .customizer-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .customizer-actions button {
+      flex: 1;
+      min-height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .customizer-note {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .third-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .third-step {
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .third-screen {
+        padding: 24px 20px 36px;
+      }
+
+      .third-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .third-step {
+        min-height: auto;
+        padding: 24px 8px;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    html {scroll-behavior:smooth}
+    body {font-family: "Helvetica Neue", Arial, "PingFang SC","Microsoft YaHei",sans-serif}
+    .first-screen,.experience{height:100svh;min-height:0}
+    .stage{cursor:default;--cover:url("ice.webp");background:#080e17}
+    .stage::before,.stage::after{position:absolute;content:"";inset:0;pointer-events:none}
+    .stage::before{background:var(--cover) center / cover;filter:blur(26px);transform:scale(1.16);opacity:.65}
+    .stage::after{z-index:3;background:linear-gradient(0deg,#0208119e 0,transparent 32%)}
+    .hero-media{position:absolute;inset:0;z-index:1}
+    #meltCanvas,.motion{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
+    .motion{opacity:0;z-index:2}
+    .custom-hero-image{z-index:3}
+    .stage.hot{--cover:url("lava.webp")}
+    .stage.swapping .hit-area{cursor:progress}
+    .hero-copy {line-height:1.14;letter-spacing:-.035em}
+    .hit-area:focus-visible{outline:none;background:radial-gradient(circle, #d9f7ff20,transparent 50%)}
+    .hero-nav {display:flex;gap:9px;align-items:center;position:absolute;right:clamp(26px,5vw,86px);bottom:clamp(34px,7vw,92px);z-index:5;font-size:13px;color:#fff;text-decoration:none}
+    .hero-nav span{font-size:21px;font-weight:300;line-height:1}
+    .customizer-toggle{font-size:12px;padding:0 12px;min-height:32px;right:16px;bottom:14px;background:#06080b91}
+    .features-main{padding-block:clamp(38px,6vw,94px) clamp(30px,4vw,68px)}
+    .features-headline{font-size:clamp(28px,3.5vw,54px);font-weight:600;line-height:1.18}
+    .features-headline .muted{color:#999da4}
+    .features-header{align-items:center}
+    .features-grid{grid-template-rows:auto auto}
+    .card-row {color:#fff;letter-spacing:.04em;font-size:13px;font-weight:500}
+    .feature-card,.feature-card-dark{min-width:0;position:relative;isolation:isolate;background:#0e1118;color:white;border:1px solid #ffffff0e;padding:clamp(18px,2vw,32px)}
+    .feature-card::before,.feature-card-dark::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#020814a8,transparent 27%,transparent 55%,#030610dc)}
+    .card-tall .card-video{object-position:50% 40%}
+    .card-tall{min-height:clamp(510px,47vw,850px)}
+    .card-wide {min-height:0;aspect-ratio:2.6}
+    .card-wide .card-video {object-position:45% 44%;object-fit:contain;background:#040810}
+    .card-wide::before,.spec::before{display:none}
+    .card-wide .card-row{justify-content:flex-end;align-items:center;text-shadow:0 1px 5px #000}
+    .card-wide .card-title {font-size:13px}
+    .wide-spacer{min-height:0}
+    .card-title{line-height:1.3;font-weight:600}
+    .card-copy{font-size:14px;line-height:1.65}
+    .studio .card-copy{max-width:19em;text-shadow:0 1px 5px #000}
+    .studio .card-video{object-position:50% 48%}
+    .studio::before {background:linear-gradient(#0009,transparent 35%,transparent 43%,#03060ade)}
+    .studio .card-row{margin-bottom:auto}
+    .studio .mt-10{margin-top:auto}
+    .studio .mt-6{margin-top:12px}
+    .studio .card-spacer{flex:0}
+    .spec{padding:0;display:flex;align-items:stretch;justify-content:flex-end;background:#04060b}
+    .spec .card-video{height:calc(100% - 44px);object-fit:contain}
+    .spec .card-row{position:absolute;left:16px;bottom:15px}
+    .spec .card-copy {padding:0 16px 12px;text-align:right;font-size:13px}
+    .card-zoom{cursor:zoom-in}
+    .card-zoom:focus-visible{outline:2px solid #acf;outline-offset:3px}
+    .third-screen {padding-top:clamp(35px,5vw,86px);padding-bottom:clamp(66px,5vw,96px)}
+    .third-step-title{font-size:clamp(23px,2.4vw,38px);line-height:1.22}
+    .third-rule{margin:24px 0}
+    .third-step-copy{font-size:15px;line-height:1.78}
+    dialog {border:0;background:#0a0c10;color:white;max-width:min(94vw,1600px);max-height:94svh;padding:0;border-radius:12px;overflow:hidden}
+    dialog::backdrop{background:#030509e8;backdrop-filter:blur(14px)}
+    dialog img{max-width:94vw;max-height:80svh;display:block;object-fit:contain;margin:auto}
+    .zoom-bottom{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:12px 16px;color:#ccd1d7;font-size:14px}
+    .zoom-bottom button{background:#ffffff17;border-radius:30px;border:1px solid #ffffff20;color:white;font-size:14px;padding:7px 16px;cursor:pointer}
+    .customizer select option{background:#191c20}
+    @media(max-aspect-ratio: 13/10) {
+      .hero-media {height:min(100%,59vw);top:46%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 11%,#000 91%,transparent)}
+      #meltCanvas,.motion {object-fit:cover}
+      .stage::before{opacity:.64}
+      .hit-area {inset:15% 0 19%;clip-path:none}
+      .hero-copy{bottom:max(12svh,95px);left:6vw;font-size:clamp(26px,8.8vw,60px)}
+      .hero-nav{bottom:25px;right:auto;left:6vw}
+      .first-screen,.experience{height:min(100svh,155vw)}
+    }
+    @media(max-width:900px){
+      .features-header{align-items:flex-start}
+      .third-step{padding-inline:22px}
+      .features-main{padding-inline:5vw}
+      .card-wide{aspect-ratio:2.2}
+      .studio .card-copy{font-size:13px}
+      .spec .card-row{display:none}
+    }
+    @media(max-width:767px){
+      .features-header{gap:16px;margin-bottom:22px}
+      .features-grid{gap:16px;grid-template-rows:auto}
+      .feature-card,.feature-card-dark{border-radius:14px}
+      .card-tall{min-height:0;aspect-ratio:.69}
+      .card-tall .card-title{font-size:24px}
+      .card-wide{aspect-ratio:16/9}
+      .card-wide .card-title{font-size:0}
+      .card-wide .card-row{font-size:12px}
+      .studio{aspect-ratio:1.25;min-height:0}
+      .studio .mt-6{margin-top:6px}
+      .spec{aspect-ratio:1.46;min-height:0}
+      .spec .card-row{display:flex}
+      .third-screen{padding-bottom:66px}
+      .third-step{padding:24px 20px}
+      .third-step-title{min-height:0;font-size:23px}
+      .third-step-title br{display:none}
+      .third-step-copy{max-width:none}
+      .third-rule{width:28px;margin:14px 0}
+    }
+    @media(max-width:620px){.third-step{border:0;border-top:1px solid #ffffff19;padding-inline:0}.third-step:last-child{border-right:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+  </style>
+</head>
+<body>
+  <main class="first-screen">
+    <div class="experience">
+    <section class="stage" id="stage" aria-label="冰雪融化成岩浆画面">
+      <div class="hero-media">
+        <img id="meltCanvas" src="ice.webp" alt="冰雪与岩浆间的 N50P 笔记本" fetchpriority="high">
+        <video class="motion" muted playsinline webkit-playsinline preload="none" disablepictureinpicture src="melt.mp4" aria-hidden="true"></video>
+        <video class="motion" muted playsinline webkit-playsinline preload="none" disablepictureinpicture src="cool.mp4" aria-hidden="true"></video>
+      </div>
+      <img class="custom-hero-image" id="customHeroImage" alt="">
+      <div class="effect-layer frost" aria-hidden="true"></div>
+      <div class="effect-layer heat" aria-hidden="true"></div>
+      <div class="snow-field" id="snowField" aria-hidden="true"></div>
+      <p class="hero-copy" data-edit="hero-copy">全新散热模组<br>降温悄无声息</p>
+      <div class="hit-area" id="hitArea" role="button" tabindex="0" aria-pressed="false" aria-label="切换至岩浆画面"></div>
+
+      <a href="#gallery" class="hero-nav">探索 N50P <span aria-hidden="true">↓</span></a>
+    </section>
+    </div>
+  </main>
+
+  <main class="features-main" id="gallery">
+    <header class="features-header">
+      <h1 class="features-headline">
+        <span data-edit="features-headline-1">N50P 便携笔记本</span>
+        <span class="muted" data-edit="features-headline-2">从工作室，到下一站。</span>
+      </h1>
+      <div class="features-action">
+        <button class="liquid-glass liquid-button" type="button" data-edit="features-main-button">了解设计细节 ↓</button>
+      </div>
+    </header>
+
+    <section class="features-grid" aria-label="N50P 机身与使用场景">
+      <article class="feature-card card-tall">
+        <img class="card-video" src="form.webp" alt="N50P 机身与侧边设计" loading="eager" decoding="async">
+        <div class="card-layer card-row">
+          <span>01/</span>
+          <span>机身设计</span>
+        </div>
+        <div class="card-spacer"></div>
+        <div class="card-layer">
+          <h2 class="card-title" data-edit="card-01-title">利落线条<br>轻装出发</h2>
+          <div class="divider"></div>
+          <p class="card-copy soft mt-4" data-edit="card-01-copy">深灰机身，红色细线沿侧边延伸。<br>从开合之间，看见设计细节。</p>
+        </div>
+      </article>
+
+      <article class="feature-card-dark card-wide">
+        <img class="card-video" src="performance.webp" alt="N50P 移动办公概念海报" loading="eager" decoding="async">
+        <div class="card-layer card-row">
+          <h2 class="card-title" data-edit="card-02-title">移动办公</h2>
+          <span>02/</span>
+        </div>
+        <div class="wide-spacer"></div>
+      </article>
+
+      <article class="feature-card studio">
+        <img class="card-video" src="studio.webp" alt="N50P 音乐工作室使用场景" loading="eager" decoding="async">
+        <div class="card-layer card-row">
+          <span>音乐创作</span>
+          <span>03/</span>
+        </div>
+        <p class="card-layer card-copy mt-10" data-edit="card-03-copy">从第一轨录音，到最后一次混音。</p>
+        <div class="card-spacer"></div>
+        <div class="card-layer mt-6">
+          <button class="liquid-glass liquid-button" type="button" data-edit="card-03-button">查看大图 ↗</button>
+        </div>
+      </article>
+
+      <article class="feature-card spec">
+        <img class="card-video" src="display.webp" alt="N50P 视觉设计概念海报" loading="eager" decoding="async">
+        <div class="card-layer card-row">
+          <span>视觉</span>
+          <span>04/</span>
+        </div>
+        <div class="card-spacer"></div>
+        <p class="card-layer card-copy text-center" data-edit="card-04-copy">屏幕与机身细节 ↗</p>
+      </article>
+    </section>
+  </main>
+
+  <section class="third-screen" id="details" aria-label="N50P 设计与功能">
+    <div class="third-layout">
+      <article class="third-step">
+        <div class="third-number">01</div>
+        <div class="third-step-content">
+          <h2 class="third-step-title" data-edit="third-01-title">散热<br>设计</h2>
+          <div class="third-rule"></div>
+          <p class="third-step-copy" data-edit="third-01-copy">点击首屏的笔记本，在冰雪和岩浆间切换，感受冷与热的对比。</p>
+        </div>
+      </article>
+      <article class="third-step">
+        <div class="third-number">02</div>
+        <div class="third-step-content">
+          <h2 class="third-step-title" data-edit="third-02-title">机身<br>细节</h2>
+          <div class="third-rule"></div>
+          <p class="third-step-copy" data-edit="third-02-copy">从机盖到侧边，简洁的折线与一抹红色勾勒出机身轮廓。</p>
+        </div>
+      </article>
+      <article class="third-step">
+        <div class="third-number">03</div>
+        <div class="third-step-content">
+          <h2 class="third-step-title" data-edit="third-03-title">移动<br>办公</h2>
+          <div class="third-rule"></div>
+          <p class="third-step-copy" data-edit="third-03-copy">在工位整理好方案，合上电脑带去会议室，打开就能继续演示。</p>
+        </div>
+      </article>
+      <article class="third-step">
+        <div class="third-number">04</div>
+        <div class="third-step-content">
+          <h2 class="third-step-title" data-edit="third-04-title">影音<br>创作</h2>
+          <div class="third-rule"></div>
+          <p class="third-step-copy" data-edit="third-04-copy">接上耳机，打开音轨。剪辑、试听、调整，让每个创意都有自己的声音。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <button class="customizer-toggle" id="customizerToggle" type="button">自定义</button>
+  <aside class="customizer" id="customizer" aria-label="自定义网页内容">
+    <h2>自定义网页</h2>
+    <p class="customizer-note">修改只保存在当前浏览器，不会改变其他人看到的网页。</p>
+
+    <h3>图片上传</h3>
+    <label>
+      替换位置
+      <select id="imageTarget">
+        <option value="hero">第一屏画面</option>
+        <option value="feature-01">第二屏 01 图</option>
+        <option value="feature-02">第二屏 02 图</option>
+        <option value="feature-03">第二屏 03 图</option>
+        <option value="feature-04">第二屏 04 图</option>
+      </select>
+    </label>
+    <label>
+      选择图片
+      <input id="imageUpload" type="file" accept="image/*">
+    </label>
+
+    <h3>文字修改</h3>
+    <label>
+      文字位置
+      <select id="textTarget"></select>
+    </label>
+    <label>
+      内容
+      <textarea id="textEditor"></textarea>
+    </label>
+
+    <div class="customizer-actions">
+      <button id="applyText" type="button">应用文字</button>
+      <button id="resetCustom" type="button">恢复默认</button>
+    </div>
+  </aside>
+
+  <dialog id="zoom" aria-label="产品大图"><img alt=""><div class="zoom-bottom"><span></span><button type="button">关闭</button></div></dialog>
+  <script>
+    const customHeroImage = document.getElementById("customHeroImage");
+    const customizerToggle = document.getElementById("customizerToggle");
+    const customizer = document.getElementById("customizer");
+    const imageTarget = document.getElementById("imageTarget");
+    const imageUpload = document.getElementById("imageUpload");
+    const textTarget = document.getElementById("textTarget");
+    const textEditor = document.getElementById("textEditor");
+    const applyText = document.getElementById("applyText");
+    const resetCustom = document.getElementById("resetCustom");
+
+    const editableLabels = {
+      "hero-copy": "第一屏左下角文字",
+      "features-headline-1": "第二屏标题第一行",
+      "features-headline-2": "第二屏标题第二行",
+      "features-main-button": "第二屏顶部按钮",
+      "card-01-title": "第二屏 01 标题",
+      "card-01-copy": "第二屏 01 说明",
+      "card-02-title": "第二屏 02 标题",
+      "card-03-copy": "第二屏 03 说明",
+      "card-03-button": "第二屏 03 按钮",
+      "card-04-copy": "第二屏 04 说明",
+      "third-01-title": "第三屏 01 标题",
+      "third-01-copy": "第三屏 01 说明",
+      "third-02-title": "第三屏 02 标题",
+      "third-02-copy": "第三屏 02 说明",
+      "third-03-title": "第三屏 03 标题",
+      "third-03-copy": "第三屏 03 说明",
+      "third-04-title": "第三屏 04 标题",
+      "third-04-copy": "第三屏 04 说明"
+    };
+    const imageTargets = {
+      "feature-01": document.querySelector('img[src="form.webp"]'),
+      "feature-02": document.querySelector('img[src="performance.webp"]'),
+      "feature-03": document.querySelector('img[src="studio.webp"]'),
+      "feature-04": document.querySelector('img[src="display.webp"]')
+    };
+
+    const originalCards = Object.fromEntries(Object.entries(imageTargets).map(([k,img])=>[k,img.src]));
+    const stage = document.getElementById('stage');
+    const hitArea = document.getElementById('hitArea');
+    const snowField = document.getElementById('snowField');
+    const cover = document.getElementById('meltCanvas');
+    const videos = [...stage.querySelectorAll('.motion')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let hot = false;
+    let level = 0;
+    let operation = 0;
+    let active = null;
+    function showLevel(x) {
+      level = Math.max(0, Math.min(1,x));
+      stage.style.setProperty('--frost-opacity', Math.max(0, .82 - level*.78));
+      stage.style.setProperty('--snow-opacity', Math.max(0, .86 - level*1.08));
+      stage.style.setProperty('--heat-opacity', Math.min(.9,Math.max(0,(level-.22)*1.2)));
+      stage.style.setProperty('--heat-shift', Math.sin(performance.now()/180).toFixed(3));
+      stage.classList.toggle('hot',level>.5);
+    }
+    function sample(v) {
+      if (v && v.readyState>=2 && v.duration>0) {
+        const a = v.currentTime/v.duration;
+        showLevel(v===videos[0] ? a : 1-a);
+      }
+    }
+    function finish(id) {
+      if(id!==operation) return;
+      const match=hot;
+      const next = new Image();
+      next.onload = next.onerror = () => {
+        if(id!==operation)return;
+        cover.src=next.src;
+        showLevel(match?1:0);
+        stage.classList.remove('swapping');
+        active=null;
+        for (const v of videos) {v.pause();v.style.opacity='0'}
+      };
+      next.src=match?'lava.webp':'ice.webp';
+    }
+    function toggleMelt() {
+      const id=++operation;
+      hot=!hot;
+      hitArea.setAttribute('aria-pressed',String(hot));
+      hitArea.setAttribute('aria-label',hot?'切回冰雪画面':'切换至岩浆画面');
+      if(active){active.pause();sample(active)}
+      const v=videos[hot?0:1], other=videos[hot?1:0];
+      const start=hot?level:1-level;
+      if(reduced.matches || start>.998) {finish(id);return}
+      active=v;
+      stage.classList.add('swapping');
+      const guard=setTimeout(()=>{if(id===operation && active===v)finish(id)},12500);
+      function draw(){
+        if(id!==operation || active!==v)return;
+        if(!v.seeking && v.readyState>=2){
+          other.style.opacity='0';
+          v.style.opacity='1';
+          sample(v);
+        }
+        if(!v.ended)requestAnimationFrame(draw);
+      }
+      function begin(){
+        if(id!==operation || active!==v)return;
+        v.currentTime=Math.max(0,Math.min(v.duration-.025,v.duration*start));
+        v.play().then(draw,()=>finish(id));
+      }
+      v.onended=v.onerror=()=>{clearTimeout(guard);finish(id)};
+      if(v.error){finish(id);return}
+      if(v.readyState>=1)begin();
+      else {
+        v.onloadedmetadata=()=>{v.onloadedmetadata=null;begin()};
+        v.preload='auto';v.load();
+      }
+    }
+    showLevel(0);
+    hitArea.addEventListener('click',toggleMelt);
+    hitArea.addEventListener('keydown',event=>{
+      if(['Enter',' '].includes(event.key)){
+        event.preventDefault();if(!event.repeat)toggleMelt()
+      }
+    });
+    const zoom = document.querySelector('#zoom');
+    function showImage(card) {
+      const source=card.querySelector('.card-video');
+      zoom.querySelector('img').src=source.src;
+      zoom.querySelector('img').alt=source.alt;
+      zoom.querySelector('span').textContent=source.alt;
+      zoom.showModal();
+    }
+    document.querySelectorAll('.features-grid article').forEach(card=>{
+      card.classList.add('card-zoom');
+      card.tabIndex=0;
+      card.setAttribute('aria-label','查看大图，'+card.querySelector('img').alt);
+      card.addEventListener('click',()=>showImage(card));
+      card.addEventListener('keydown', e=>{
+        if(e.target===card && ['Enter',' '].includes(e.key)){e.preventDefault();showImage(card)}
+      });
+    });
+    zoom.addEventListener('click',e=>{if(e.target===zoom || e.target.closest('button'))zoom.close()});
+    document.querySelector('.features-action button').addEventListener('click',()=>document.querySelector('#details').scrollIntoView());
+    const storage={getItem(key){try{return localStorage.getItem(key)}catch{return null}},
+      setItem(key,value){try{localStorage.setItem(key,value)}catch{document.querySelector('.customizer-note').textContent='本次预览已更新，浏览器空间不足，刷新后将恢复。'}},
+      removeItem(key){try{localStorage.removeItem(key)}catch{}}};
+
+
+    function createSnow() {
+      const flakes = 62;
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < flakes; i += 1) {
+        const flake = document.createElement("span");
+        flake.style.setProperty("--fall-left", `${Math.random() * 100}%`);
+        flake.style.setProperty("--fall-duration", `${7 + Math.random() * 9}s`);
+        flake.style.setProperty("--fall-delay", `${Math.random() * -12}s`);
+        flake.style.setProperty("--fall-drift", `${-80 + Math.random() * 160}px`);
+        const size = 2 + Math.random() * 4;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        fragment.appendChild(flake);
+      }
+      snowField.appendChild(fragment);
+    }
+
+    function storageKey(type, id) {
+      return `n50pShowcase:${type}:${id}`;
+    }
+
+    function textFromElement(element) {
+      return element.innerHTML.replace(/<br\s*\/?>/gi, "\n").replace(/&amp;/g, "&").trim();
+    }
+
+    function applyTextToElement(element, value) {
+      element.innerHTML = value
+        .split(/\r?\n/)
+        .map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"))
+        .join("<br>");
+    }
+
+    function setupTextEditor() {
+      Object.entries(editableLabels).forEach(([id, label]) => {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = label;
+        textTarget.appendChild(option);
+      });
+
+      document.querySelectorAll("[data-edit]").forEach((element) => {
+        const id = element.dataset.edit;
+        element.dataset.defaultText = textFromElement(element);
+        const saved = storage.getItem(storageKey("text", id));
+        if (saved !== null) {
+          applyTextToElement(element, saved);
+        }
+      });
+
+      syncTextEditor();
+    }
+
+    function syncTextEditor() {
+      const element = document.querySelector(`[data-edit="${textTarget.value}"]`);
+      if (!element) return;
+      textEditor.value = textFromElement(element);
+    }
+
+    function setupImageEditor() {
+      const heroImage = storage.getItem(storageKey("image", "hero"));
+      if (heroImage) {
+        customHeroImage.src = heroImage;
+        customHeroImage.classList.add("is-active");
+      }
+
+      Object.entries(imageTargets).forEach(([id, element]) => {
+        const saved = storage.getItem(storageKey("image", id));
+        if (saved && element) {
+          element.src = saved;
+        }
+      });
+    }
+
+    customizerToggle.addEventListener("click", () => {
+      customizer.classList.toggle("is-open");
+    });
+
+    textTarget.addEventListener("change", syncTextEditor);
+
+    applyText.addEventListener("click", () => {
+      const id = textTarget.value;
+      const element = document.querySelector(`[data-edit="${id}"]`);
+      if (!element) return;
+      applyTextToElement(element, textEditor.value);
+      storage.setItem(storageKey("text", id), textEditor.value);
+    });
+
+    imageUpload.addEventListener("change", () => {
+      const file = imageUpload.files && imageUpload.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const value = reader.result;
+        const targetId = imageTarget.value;
+        storage.setItem(storageKey("image", targetId), value);
+        if (targetId === "hero") {
+          customHeroImage.src = value;
+          customHeroImage.classList.add("is-active");
+        } else if (imageTargets[targetId]) {
+          imageTargets[targetId].src = value;
+        }
+        imageUpload.value = "";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    resetCustom.addEventListener("click", () => {
+      Object.keys(editableLabels).forEach((id) => {
+        storage.removeItem(storageKey("text", id));
+        const element = document.querySelector(`[data-edit="${id}"]`);
+        if (element && element.dataset.defaultText) {
+          applyTextToElement(element, element.dataset.defaultText);
+        }
+      });
+
+      storage.removeItem(storageKey("image", "hero"));
+      customHeroImage.removeAttribute("src");
+      customHeroImage.classList.remove("is-active");
+
+      Object.entries(imageTargets).forEach(([id, element]) => {
+        storage.removeItem(storageKey("image", id));
+        if (element) element.src = originalCards[id];
+      });
+
+      syncTextEditor();
+    });
+
+    setupTextEditor();setupImageEditor();createSnow();
+  </script>
+</body>
+</html>
